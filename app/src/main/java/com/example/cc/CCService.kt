@@ -64,19 +64,30 @@ class CCService : Service() {
             (if (focus) 0 else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE), PixelFormat.TRANSLUCENT
     ).apply { gravity = Gravity.TOP }
 
-    /** Invisible strip at the top; a downward drag opens the panel. */
+    /** Visible pull handle at the top; a downward drag opens the panel. */
     private fun addEdge() {
         var y0 = 0f
-        edge = View(this).apply {
+        fun line(w: Int) = View(this).apply {
+            background = bg(Pal.primary(this@CCService), 2)
+            alpha = 0.7f
+            layoutParams = LinearLayout.LayoutParams(dp(w), dp(4)).apply { topMargin = dp(4) }
+        }
+        edge = FrameLayout(this).apply {
+            val box = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                addView(line(56)); addView(line(32))
+            }
+            addView(box, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
             setOnTouchListener { _, e ->
                 when (e.action) {
                     MotionEvent.ACTION_DOWN -> y0 = e.rawY
-                    MotionEvent.ACTION_MOVE -> if (e.rawY - y0 > dp(40) && panel == null) showPanel()
+                    MotionEvent.ACTION_MOVE -> if (e.rawY - y0 > dp(30) && panel == null) showPanel()
                 }
                 true
             }
         }
-        wm.addView(edge, lp(dp(16)))
+        wm.addView(edge, lp(dp(32)))
     }
 
     private fun hidePanel() { mediaCard?.stop(); mediaCard = null; panel?.let { wm.removeView(it) }; panel = null }
