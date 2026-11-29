@@ -82,7 +82,7 @@ class CCService : Service() {
     private fun hidePanel() { mediaCard?.stop(); mediaCard = null; panel?.let { wm.removeView(it) }; panel = null }
 
     private fun showPanel() {
-        val root = FrameLayout(this).apply { setBackgroundColor(Pal.panel(this) and 0x00FFFFFF or (0xF0 shl 24)); setOnClickListener { hidePanel() } }
+        val root = FrameLayout(this).apply { setBackgroundColor(Pal.panel(this@CCService) and 0x00FFFFFF or (0xF0 shl 24)); setOnClickListener { hidePanel() } }
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(48), dp(16), dp(24)) }
 
         col.addView(TextClock(this).apply { format12Hour = "HH:mm"; format24Hour = "HH:mm"; textSize = 44f; setTextColor(Pal.text(context)) })
