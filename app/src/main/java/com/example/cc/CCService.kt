@@ -30,7 +30,7 @@ class CCService : Service() {
     private val tiles by lazy {
         val cam = getSystemService(CameraManager::class.java)
         listOf(
-            Tile("\uD83D\uDCF6", "Wi-Fi", { (applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager).isWifiEnabled },
+            Tile("\uD83D\uDCF6", "Wi-Fi", { Settings.Global.getInt(contentResolver, "wifi_on", 0) != 0 },
                 { Sh.run("svc wifi ${if (it) "enable" else "disable"}") }),
             Tile("\uD83D\uDCE1", "Data", { g("mobile_data") }, { Sh.run("svc data ${if (it) "enable" else "disable"}") }),
             Tile("\uD83D\uDD35", "Bluetooth", { g("bluetooth_on") }, { Sh.run("svc bluetooth ${if (it) "enable" else "disable"}") }),
