@@ -55,7 +55,7 @@ class MainActivity : Activity() {
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         })
         list.addView(TextView(this).apply {
-            text = "Puxe para baixo a partir das duas linhas no topo da tela."
+            text = "Puxe para baixo no canto direito da barra de status ou a partir das duas linhas no topo."
             textSize = 14f; setTextColor(Pal.onSurfaceVariant(context)); setPadding(0, dp(6), 0, dp(24))
         })
         val overlay = Settings.canDrawOverlays(this)
@@ -75,6 +75,16 @@ class MainActivity : Activity() {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
 
+        val acc = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+            ?.contains("$packageName/") == true
+        step(4, "Gesto na barra de status", "Direita abre este painel; esquerda abre as notifica\u00e7\u00f5es.", acc, "Ativar") {
+            if (Sh.ready) ShadeSetup.grantAndEnable(this) { runOnUiThread { render() } }
+            else {
+                Toast.makeText(this, "Ative \"Control Center (gesto)\" em Acessibilidade", Toast.LENGTH_LONG).show()
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+        }
+
         val running = CCService.running
         list.addView(TextView(this).apply {
             text = if (running) "Parar" else "Iniciar centro de controle"
@@ -90,4 +100,4 @@ class MainActivity : Activity() {
             }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
     }
-}
+} 
