@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shade_bridge_desc">Detecta o arrasto na barra de status para abrir o Control Center personalizado. Não lê o conteúdo da tela.</string>
+</resources> 
