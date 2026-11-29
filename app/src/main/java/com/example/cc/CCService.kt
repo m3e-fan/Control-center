@@ -112,7 +112,15 @@ class Tile(val icon: String, val label: String, val wide: Boolean, val toggle: B
            val read: () -> Boolean, val tap: () -> Unit)
 
 class CCService : Service() {
-    companion object { @Volatile var running = false }
+    companion object {
+        @Volatile var running = false
+        /** Usado pelo ShadeBridgeService (mesmo processo) para abrir o painel sem Intent. */
+        @Volatile var instance: CCService? = null
+        @Volatile var panelOpen = false
+    }
+
+    /** Abre o painel (chamado pelo gesto na barra de status). */
+    fun openPanel() { if (panel == null) safeShow() }
 
     private lateinit var wm: WindowManager
     private var edge: View? = null
@@ -184,6 +192,7 @@ class CCService : Service() {
     override fun onCreate() {
         super.onCreate()
         running = true
+        instance = this
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val ch = NotificationChannel("cc", "Control Center", NotificationManager.IMPORTANCE_MIN)
         getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
@@ -192,6 +201,8 @@ class CCService : Service() {
         try { addEdge() } catch (e: Throwable) {
             Toast.makeText(this, "Handle: ${e.javaClass.simpleName}: ${e.message}", Toast.LENGTH_LONG).show()
         }
+        // Religa o gesto da barra de status se o sistema o desligou (precisa do grant via Shizuku)
+        runCatching { ShadeSetup.enable(this) }
     }
 
     private fun lp(h: Int, focus: Boolean = false) = WindowManager.LayoutParams(
@@ -239,13 +250,13 @@ class CCService : Service() {
 
     private fun removeNow() {
         mediaCard?.stop(); mediaCard = null
-        panel?.let { try { wm.removeView(it) } catch (_: Exception) {} }; panel = null
+        panel?.let { try { wm.removeView(it) } catch (_: Exception) {} }; panel = null; panelOpen = false
     }
 
     private fun hidePanel() {
         val p = panel ?: return
         val mc = mediaCard
-        panel = null; mediaCard = null
+        panel = null; mediaCard = null; panelOpen = false
         p.animate().alpha(0f).setDuration(160).withEndAction {
             mc?.stop(); try { wm.removeView(p) } catch (_: Exception) {}
         }.start()
@@ -422,6 +433,7 @@ class CCService : Service() {
         root.addView(bar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
 
         panel = root
+        panelOpen = true
         val wp = lp(WindowManager.LayoutParams.MATCH_PARENT, true)
         if (blur) { wp.flags = wp.flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND; wp.blurBehindRadius = dp(40) }
         wm.addView(root, wp)
@@ -435,7 +447,9 @@ class CCService : Service() {
 
     override fun onDestroy() {
         running = false
+        instance = null
+        panelOpen = false
         removeNow(); edge?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         super.onDestroy()
     }
-}
+} 
